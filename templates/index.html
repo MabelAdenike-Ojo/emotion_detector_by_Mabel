@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mabel's Facial Emotion Recognition 🌸</title>
+
+<!-- Google Fonts-->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #f5eaf5, #e0f7fa);
+    color: #333;
+}
+
+.container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+header h1 {
+    color: #6a1b9a;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #555;
+    font-size: 1.1em;
+}
+
+main {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.card {
+    background: #ffffffcc;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    flex: 1 1 280px;
+    max-width: 300px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+.btn {
+    padding: 12px 20px;
+    margin-top: 15px;
+    background: linear-gradient(90deg, #8e24aa, #d81b60);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background 0.3s ease;
+}
+
+.btn:hover {
+    background: linear-gradient(90deg, #d81b60, #8e24aa);
+}
+
+.file-input {
+    margin-top: 10px;
+}
+
+.result-card p {
+    margin: 10px 0;
+    font-size: 1.1em;
+}
+
+#emotion {
+    font-weight: bold;
+    color: #6a1b9a;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    margin-top: 40px;
+    background: #f3e5f5;
+    color: #6a1b9a;
+    font-weight: 500;
+    border-top: 1px solid #d1c4e9;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Mabel's Facial Emotion Recognition ✨</h1>
+    <p>Detect emotions from your face in real-time or via image upload</p>
+</header>
+
+<main>
+
+    <!-- Webcam Section -->
+    <div class="card">
+        <h2>Live Webcam Capture</h2>
+        <video id="webcam" autoplay playsinline style="border-radius:10px; width:100%;"></video>
+        <button id="captureBtn" class="btn">Capture Image</button>
+    </div>
+
+    <!-- Image Upload Section -->
+    <div class="card">
+        <h2>Upload an Image</h2>
+        <input type="file" id="fileInput" class="file-input">
+    </div>
+
+    <!-- Result Section -->
+    <div class="card result-card">
+        <h2>Prediction Result</h2>
+        <p><strong>Emotion:</strong> <span id="emotion">--</span></p>
+        <p><strong>Description:</strong> <span id="description">--</span></p>
+    </div>
+
+</main>
+
+</div>
+
+<footer>
+    MSc. Bioinformatics 2025
+</footer>
+
+<script>
+const video = document.getElementById("webcam");
+
+// Access webcam
+navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => { video.srcObject = stream; })
+    .catch(err => console.error("Error accessing webcam: ", err));
+
+// Capture image from webcam
+document.getElementById("captureBtn").onclick = async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+
+    const formData = new FormData();
+    formData.append("image", blob, "webcam.jpg");
+
+    const response = await fetch("/predict", { method: "POST", body: formData });
+    const data = await response.json();
+
+    document.getElementById("emotion").textContent = data.emotion;
+    document.getElementById("description").textContent = data.description;
+};
+
+// Upload image and predict
+document.getElementById("fileInput").onchange = async function () {
+    const formData = new FormData();
+    formData.append("image", this.files[0]);
+
+    const response = await fetch("/predict", { method: "POST", body: formData });
+    const data = await response.json();
+
+    document.getElementById("emotion").textContent = data.emotion;
+    document.getElementById("description").textContent = data.description;
+};
+</script>
+
+</body>
+</html>
